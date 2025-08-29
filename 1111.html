@@ -1,0 +1,3201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Киберспортивный менеджер</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #ff5500;
+            margin-bottom: 30px;
+        }
+        
+        .game-field {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background-color: #2a2a2a;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .team {
+            width: 45%;
+        }
+        
+        .team-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ff5500;
+        }
+        
+        .team-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff5500;
+        }
+        
+        .team-stats {
+            font-size: 18px;
+        }
+        
+        .player-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .player-table th, .player-table td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid #444;
+        }
+        
+        .player-table th {
+            background-color: #333;
+            color: #ff5500;
+        }
+        
+        .player-table tr:nth-child(even) {
+            background-color: #2d2d2d;
+        }
+        
+        .player-table tr:hover {
+            background-color: #3a3a3a;
+        }
+        
+        .dead {
+            color: #ff0000;
+            text-decoration: line-through;
+        }
+        
+        .match-info {
+            width: 10%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-around;
+        }
+        
+        .map-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff5500;
+            text-align: center;
+        }
+        
+        .round-timer {
+            font-size: 24px;
+            font-weight: bold;
+            color: #fff;
+            background-color: #333;
+            padding: 10px 20px;
+            border-radius: 5px;
+        }
+        
+        .score {
+            font-size: 28px;
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .match-log {
+            background-color: #2a2a2a;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .generation-field {
+            background-color: #2a2a2a;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .generation-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .teams-generation {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .team-generation {
+            width: 48%;
+        }
+        
+        .team-generation-header {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ff5500;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        button {
+            background-color: #ff5500;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #ff7700;
+        }
+        
+        button:disabled {
+            background-color: #666;
+            cursor: not-allowed;
+        }
+        
+        .player-stats {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #333;
+            border-radius: 5px;
+        }
+        
+        .player-stats p {
+            margin: 5px 0;
+        }
+        
+        .player-nickname {
+            font-weight: bold;
+            color: #ff5500;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .stat-name {
+            color: #aaa;
+        }
+        
+        .stat-value {
+            font-weight: bold;
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #444;
+        }
+        
+        .log-time {
+            color: #aaa;
+            margin-right: 10px;
+        }
+        
+        .kill-log {
+            color: #ff5500;
+        }
+        
+        .round-winner {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        .win-probability {
+            margin-top: 15px;
+            height: 20px;
+            background-color: #444;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .win-probability-bar {
+            height: 100%;
+            transition: width 0.5s;
+        }
+        
+        .win-probability-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px black;
+        }
+        
+        .overtime {
+            color: #ffcc00;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .team-favorite-map {
+            margin-top: 10px;
+            padding: 5px;
+            background-color: #333;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .favorite-map-active {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .betting-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #333;
+            border-radius: 10px;
+        }
+        
+        .betting-header {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ff5500;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .balance {
+            font-size: 18px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .bet-amount {
+            width: 100px;
+            padding: 8px;
+            margin-right: 10px;
+            border-radius: 5px;
+            border: none;
+        }
+        
+        .bet-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+        
+        .bet-button {
+            width: 48%;
+        }
+        
+        .team1-bet {
+            background-color: #4CAF50;
+        }
+        
+        .team2-bet {
+            background-color: #f44336;
+        }
+        
+        .coefficient {
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        
+        .comeback-bonus {
+            color: #ffcc00;
+            font-weight: bold;
+        }
+
+
+        .player-killed {
+    animation: blinkRed 1s;
+        }
+        .player-killer {
+            animation: blinkGreen 1s;
+        }
+
+        @keyframes blinkRed {
+            0% { background-color: #ff000033; }
+            50% { background-color: #ff000066; }
+            100% { background-color: transparent; }
+        }
+
+        @keyframes blinkGreen {
+            0% { background-color: #00ff0033; }
+            50% { background-color: #00ff0066; }
+            100% { background-color: transparent; }
+        }
+
+       .mini-map {
+            width: 800px;
+            height: 300px;
+            background-color: #333;
+            position: relative;
+            margin: 0 auto 20px;
+            border: 2px solid #555;
+            overflow: hidden; /* Важно для позиционирования */
+        }
+
+    .obstacle {
+        position: absolute;
+        background-color: #777;
+        width: 20px;
+        height: 20px;
+    }
+
+    .player-marker {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        transition: all 0.5s;
+    }
+
+    .team1-marker {
+        background-color: #3498db;
+        box-shadow: 0 0 5px #3498db;
+    }
+
+    .team2-marker {
+        background-color: #e74c3c;
+        box-shadow: 0 0 5px #e74c3c;
+    }
+
+    .sight-line {
+        position: absolute;
+        background-color: yellow;
+        height: 2px;
+        transform-origin: 0 0;
+        z-index: 10;
+    }
+
+     .points-system {
+            background-color: #333;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .points-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff5500;
+            margin: 10px 0;
+        }
+        
+        .swap-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .swap-team {
+            width: 48%;
+        }
+        
+        .swap-title {
+            font-weight: bold;
+            color: #ff5500;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .player-swap {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            margin: 5px 0;
+            background-color: #444;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .player-swap:hover {
+            background-color: #555;
+        }
+        
+        .player-swap.selected {
+            background-color: #ff5500;
+        }
+        
+        .swap-button {
+            display: block;
+            width: 100%;
+            margin-top: 15px;
+            background-color: #4CAF50;
+        }
+        
+        .swap-button:disabled {
+            background-color: #666;
+        }
+
+
+         .player-stats.gray {
+            background-color: #cccccc;
+            color: #333333;
+        }
+        .player-stats.blue {
+            background-color: #add8e6;
+            color: #000066;
+        }
+        .player-stats.dark-blue {
+            background-color: #0000ff;
+            color: white;
+        }
+        .player-stats.purple {
+            background-color: #800080;
+            color: white;
+        }
+        .player-stats.red {
+            background-color: #ff0000;
+            color: white;
+        }
+        .player-stats.gold {
+            background-color: #ffd700;
+            color: #333333;
+            box-shadow: 0 0 10px gold;
+        }
+        
+        /* Обновляем стили для маркеров игроков на мини-карте */
+        .player-marker.gray {
+            background-color: #cccccc;
+            box-shadow: 0 0 5px #cccccc;
+        }
+        .player-marker.blue {
+            background-color: #add8e6;
+            box-shadow: 0 0 5px #add8e6;
+        }
+        .player-marker.dark-blue {
+            background-color: #0000ff;
+            box-shadow: 0 0 5px #0000ff;
+        }
+        .player-marker.purple {
+            background-color: #800080;
+            box-shadow: 0 0 5px #800080;
+        }
+        .player-marker.red {
+            background-color: #ff0000;
+            box-shadow: 0 0 5px #ff0000;
+        }
+        .player-marker.gold {
+            background-color: #ffd700;
+            box-shadow: 0 0 10px gold;
+        }
+        
+        /* Обновляем стили для игроков в таблице */
+        tr.gray {
+            background-color: #cccccc !important;
+            color: #333333;
+        }
+        tr.blue {
+            background-color: #add8e6 !important;
+            color: #000066;
+        }
+        tr.dark-blue {
+            background-color: #0000ff !important;
+            color: white;
+        }
+        tr.purple {
+            background-color: #800080 !important;
+            color: white;
+        }
+        tr.red {
+            background-color: #ff0000 !important;
+            color: white;
+        }
+        tr.gold {
+            background-color: #ffd700 !important;
+            color: #333333;
+        }
+
+
+
+         .win-counter {
+            background-color: #333;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        .win-counter-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff5500;
+            margin: 5px 0;
+        }
+        
+        .saved-teams {
+            background-color: #333;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .saved-teams-header {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff5500;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .saved-team {
+            padding: 8px;
+            margin: 5px 0;
+            background-color: #444;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .saved-team:hover {
+            background-color: #555;
+        }
+        
+        .debuff-active {
+            color: #ff0000;
+            font-weight: bold;
+        }
+        
+        .save-team-btn {
+            background-color: #4CAF50;
+            margin-top: 10px;
+        }
+
+         .player-dead {
+            opacity: 0.5;
+            color: #888 !important;
+            transition: opacity 0.3s ease;
+        }
+
+          .player-table tr.dead {
+            opacity: 0.5;
+            color: #888 !important;
+            transition: opacity 0.3s ease;
+        }
+        
+        /* Обновляем анимацию убийства */
+        .player-killed {
+            animation: blinkRed 1s;
+            opacity: 0.5 !important;
+        }
+        
+        @keyframes blinkRed {
+            0% { background-color: #ff000033; opacity: 0.5; }
+            50% { background-color: #ff000066; opacity: 0.7; }
+            100% { background-color: transparent; opacity: 0.5; }
+        }
+
+
+
+          /* Добавляем стили для никнеймов на миникарте */
+        /* Добавляем стили для никнеймов на миникарте */
+         .player-nickname-label {
+        position: absolute;
+        font-size: 12px;
+        font-weight: bold;
+        text-shadow: 1px 1px 3px black, 
+                    -1px -1px 3px black, 
+                    1px -1px 3px black, 
+                    -1px 1px 3px black;
+        transform: translate(-50%, -180%);
+        opacity: 1;
+        white-space: nowrap;
+        pointer-events: none;
+        z-index: 1000;
+        color: white;
+        padding: 2px 5px;
+        border-radius: 3px;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+    
+    /* Цвета никнеймов */
+    .player-nickname-label.gray { color: #cccccc; }
+    .player-nickname-label.blue { color: #64b5f6; }
+    .player-nickname-label.dark-blue { color: #1976d2; }
+    .player-nickname-label.purple { color: #9c27b0; }
+    .player-nickname-label.red { color: #f44336; }
+    .player-nickname-label.gold { 
+        color: #ffd700; 
+        text-shadow: 0 0 5px #ffeb3b;
+        background-color: rgba(0, 0, 0, 0.7);
+    }
+
+        .swap-cost {
+            font-size: 12px;
+            color: #ff5500;
+            margin-left: 5px;
+        }
+
+        /* Добавляем стили для отображения денег и оружия */
+        .player-money {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        .player-weapon {
+            font-style: italic;
+        }
+        
+        .weapon-mac10 { color: #9E9E9E; }
+        .weapon-galil { color: #2196F3; }
+        .weapon-m4a1 { color: #4CAF50; }
+        .weapon-ak47 { color: #F44336; }
+
+          .transfer-market {
+            background-color: #333;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 2px solid #555;
+        }
+        
+        .transfer-header {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff5500;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .transfer-players {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        
+        .transfer-player {
+            width: 18%;
+            background-color: #444;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .transfer-player:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 85, 0, 0.3);
+        }
+        
+        .transfer-player-unknown {
+            text-align: center;
+            font-style: italic;
+            color: #aaa;
+        }
+        
+        .transfer-player-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+        
+        .transfer-player-rarity {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+        }
+        
+        .rarity-gray { background-color: #cccccc; }
+        .rarity-blue { background-color: #64b5f6; }
+        .rarity-dark-blue { background-color: #1976d2; }
+        .rarity-purple { background-color: #9c27b0; }
+        .rarity-red { background-color: #f44336; }
+        .rarity-gold { background-color: #ffd700; }
+        
+        .transfer-timer {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #aaa;
+        }
+        
+         .transfer-player.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+          /* Стили для трансферного баланса */
+        .transfer-balance {
+            background-color: #2a2a2a;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            border: 1px solid #444;
+        }
+        
+        .transfer-balance-amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+            margin: 5px 0;
+        }
+
+         .transfer-player-price {
+            color: #FFD700;
+            font-weight: bold;
+            margin-top: 5px;
+            text-align: center;
+        }
+        
+        .transfer-player.unaffordable {
+            opacity: 0.5;
+            border: 1px solid #f44336;
+        }
+        
+        .transfer-player.affordable {
+            border: 1px solid #4CAF50;
+        }
+
+         /* Стили для бонусов */
+        .bonus-section {
+            background-color: #2a2a2a;
+            padding: 15px;
+            border-radius: 10px;
+            margin-right: 20px;
+            width: 200px;
+            float: left;
+        }
+        
+        .bonus-card {
+            background-color: #333;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #555;
+        }
+        
+        .bonus-card.locked {
+            background-color: #222;
+            cursor: not-allowed;
+        }
+        
+        .bonus-card.unlocked {
+            background: linear-gradient(135deg, #3a3a3a 0%, #2a2a2a 100%);
+            border-color: #ff5500;
+        }
+        
+        .bonus-card.active {
+            border-color: #4CAF50;
+            box-shadow: 0 0 10px #4CAF50;
+        }
+        
+        .bonus-card .bonus-content {
+            display: none;
+            text-align: center;
+        }
+        
+        .bonus-card.unlocked .bonus-content {
+            display: block;
+        }
+        
+        .bonus-card .lock-icon {
+            font-size: 24px;
+            color: #777;
+        }
+        
+        .bonus-card.unlocked .lock-icon {
+            display: none;
+        }
+        
+        .bonus-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #ff5500;
+        }
+        
+        .bonus-effect {
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        /* Обновляем стили для бонусов */
+.bonus-card.positive {
+    border-color: #4CAF50 !important;
+    background: linear-gradient(135deg, #2d3a2d 0%, #1a2a1a 100%);
+}
+
+.bonus-card.negative {
+    border-color: #F44336 !important;
+    background: linear-gradient(135deg, #3a2d2d 0%, #2a1a1a 100%);
+}
+
+.bonus-card .bonus-name {
+    font-size: 14px;
+    margin-bottom: 3px;
+}
+
+.bonus-card .bonus-effect {
+    font-size: 12px;
+}
+
+/* Обновленные стили для скрытых бонусов */
+.bonus-card.unlocked {
+    background: linear-gradient(135deg, #3a3a3a 0%, #2a2a2a 100%);
+    border: 2px solid #555;
+    cursor: pointer;
+}
+
+.bonus-card.unlocked .lock-icon {
+    font-size: 24px;
+    color: #ff5500;
+    margin-bottom: 5px;
+}
+
+.bonus-card.unlocked .bonus-preview {
+    text-align: center;
+    font-size: 13px;
+    color: #aaa;
+}
+
+.bonus-card.unlocked .bonus-preview small {
+    font-size: 11px;
+    color: #777;
+}
+
+.bonus-card.unlocked.active {
+    border-color: #4CAF50;
+}
+
+.bonus-card.unlocked.negative.active {
+    border-color: #F44336;
+}
+
+.bonus-card.unlocked .bonus-content {
+    display: none;
+}
+
+.bonus-card.unlocked.active .bonus-content {
+    display: block;
+}
+
+/* Стиль для игрока в форме */
+.in-form {
+    box-shadow: inset 0 0 10px gold;
+    position: relative;
+}
+
+.player-form {
+    color: gold;
+    font-weight: bold;
+    margin-left: 5px;
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 0.7; }
+    50% { opacity: 1; }
+    100% { opacity: 0.7; }
+}
+
+/* Подсветка строки игрока в форме */
+.player-table tr.in-form td {
+    background-color: rgba(255, 215, 0, 0.1) !important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </style>
+</head>
+<body>
+
+     <div class="container">
+        <h1>Киберспортивный Менеджер</h1>
+        <button id="reset-game" style="margin: 10px; background-color: #f44336;">Сбросить прогресс</button>
+        
+        
+        <!-- Добавляем счетчик побед команды 1 -->
+        <div class="win-counter">
+            <div>Побед команды 1:</div>
+            <div class="win-counter-value" id="team1-wins">0</div>
+            <button id="reset-wins">Сбросить счетчик</button>
+            <div id="debuff-status">Дебафф: не активен</div>
+        </div>
+
+    <div class="container">
+        <h1>Киберспортивный Менеджер</h1>
+        
+        <div class="game-field">
+            <div class="team" id="team1">
+                <div class="team-header">
+                    <div class="team-name" id="team1-name">Команда 1</div>
+                    <div class="team-stats">Раунды: <span id="team1-rounds">0</span></div>
+                </div>
+                <table class="player-table">
+                    <thead>
+                        <tr>
+                            <th>Игрок</th>
+                            <th>Убийства</th>
+                            <th>Смерти</th>
+                        </tr>
+                    </thead>
+                    <tbody id="team1-players">
+                        <!-- Сгенерированные игроки будут здесь -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="match-info">
+                <div class="map-name" id="map-name">de_dust2</div>
+                <div class="round-timer" id="round-timer">0:59</div>
+                <div class="score" id="match-score">0 : 0</div>
+            </div>
+            
+            <div class="team" id="team2">
+                <div class="team-header">
+                    <div class="team-name" id="team2-name">Команда 2</div>
+                    <div class="team-stats">Раунды: <span id="team2-rounds">0</span></div>
+                </div>
+                <table class="player-table">
+                    <thead>
+                        <tr>
+                            <th>Игрок</th>
+                            <th>Убийства</th>
+                            <th>Смерти</th>
+                        </tr>
+                    </thead>
+                    <tbody id="team2-players">
+                        <!-- Сгенерированные игроки будут здесь -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+         <div class="bonus-section">
+        <div class="bonus-header" style="text-align: center; margin-bottom: 10px; color: #ff5500; font-weight: bold;">
+            Бонусы команды
+        </div>
+        <div class="bonus-card locked" id="bonus1">
+            <div class="lock-icon">🔒</div>
+            <div class="bonus-content">
+                <div class="bonus-name">Бонус #1</div>
+                <div class="bonus-effect">???</div>
+            </div>
+        </div>
+        <div class="bonus-card locked" id="bonus2">
+            <div class="lock-icon">🔒</div>
+            <div class="bonus-content">
+                <div class="bonus-name">Бонус #2</div>
+                <div class="bonus-effect">???</div>
+            </div>
+        </div>
+    </div>
+        <div class="mini-map" id="mini-map"></div>
+
+</div>
+        
+        <div class="match-log" id="match-log">
+            <div class="log-entry">Журнал матча будет отображаться здесь</div>
+        </div>
+
+        <div class="points-system">
+        <h3>Система очков управления</h3>
+        <p>Вы управляете командой 1. За победу +1 очко, за поражение -1 очко.</p>
+        <div class="points-display">Очки: <span id="management-points">0</span></div>
+        
+        <div class="swap-controls">
+            <div class="swap-team">
+                <div class="swap-title">Выберите игрока команды 1 для замены</div>
+                <div id="team1-swap-list"></div>
+            </div>
+            
+            <div class="swap-team">
+                <div class="swap-title">Выберите игрока команды 2 на замену</div>
+                <div id="team2-swap-list"></div>
+            </div>
+        </div>
+        
+        <button id="swap-players" class="swap-button" disabled>Заменить игрока (стоимость: 1 очко)</button>
+
+        <div class="transfer-market">
+        <div class="transfer-header">Трансферный рынок</div>
+        <div class="transfer-timer">Обновление через: <span id="transfer-timer">10:00</span></div>
+        <div class="transfer-players" id="transfer-players">
+            <!-- Здесь будут отображаться игроки -->
+        </div>
+         <div class="transfer-balance">
+        <div>Трансферный баланс:</div>
+        <div class="transfer-balance-amount" id="transfer-balance">$100,000</div>
+    </div>  
+    </div>
+    </div>
+
+         <div class="saved-teams">
+            <div class="saved-teams-header">Сохраненные команды</div>
+            <div id="saved-teams-list">
+                <!-- Здесь будут отображаться сохраненные команды -->
+            </div>
+        </div>
+        
+        <div class="generation-field">
+            <div class="generation-controls">
+                <button id="generate-team1">Сгенерировать команду 1</button>
+                <button id="generate-team2">Сгенерировать команду 2</button>
+                <button id="save-team1" class="save-team-btn">Сохранить команду 1</button>
+                <button id="save-team2" class="save-team-btn">Сохранить команду 2</button>
+                <button id="start-match" disabled>Начать матч</button>
+            </div>
+            
+            <div class="teams-generation">
+                <div class="team-generation" id="team1-generation">
+                    <div class="team-generation-header" id="team1-gen-name">Команда 1</div>
+                    <div id="team1-generated-players">
+                        <!-- Сгенерированные игроки будут здесь -->
+                    </div>
+                    <div class="team-favorite-map" id="team1-favorite-map">Любимая карта: -</div>
+                    <div class="win-probability" id="team1-win-prob">
+                        <div class="win-probability-bar" id="team1-win-bar"></div>
+                        <div class="win-probability-text" id="team1-win-text">0%</div>
+                    </div>
+                </div>
+                
+                <div class="team-generation" id="team2-generation">
+                    <div class="team-generation-header" id="team2-gen-name">Команда 2</div>
+                    <div id="team2-generated-players">
+                        <!-- Сгенерированные игроки будут здесь -->
+                    </div>
+                    <div class="team-favorite-map" id="team2-favorite-map">Любимая карта: -</div>
+                    <div class="win-probability" id="team2-win-prob">
+                        <div class="win-probability-bar" id="team2-win-bar"></div>
+                        <div class="win-probability-text" id="team2-win-text">0%</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="betting-section">
+                <div class="betting-header">Ставки на матч</div>
+                <div class="balance">Баланс: <span id="balance">1000</span> ₽</div>
+                <div>
+                    <input type="number" id="bet-amount" class="bet-amount" min="10" max="1000" value="100">
+                    <button id="place-bet-team1" class="bet-button team1-bet">Поставить на команду 1 (<span id="team1-coeff" class="coefficient">1.0</span>)</button>
+                    <button id="place-bet-team2" class="bet-button team2-bet">Поставить на команду 2 (<span id="team2-coeff" class="coefficient">1.0</span>)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <script>
+        // Массив никнеймов для генерации
+const nicknames = [
+    "Neo", "f0rest", "GeT_RiGhT", "s1mple", "device", "coldzera", "NiKo", "olofmeister", "GuardiaN", "kennyS",
+    "dupreeh", "Xyp9x", "gla1ve", "magisk", "electronic", "Boombl4", "Perfecto", "flamie", "Edward", "Zeus",
+    "AdreN", "Hobbit", "fitch", "buster", "qikert", "Jame", "ANGE1", "bondik", "somedieyoung", "WorldEdit",
+    "markeloff", "wayLander", "ANGE1", "s1mple", "flamie", "Edward", "Zeus", "electronic", "Boombl4", "Perfecto",
+    "shox", "SmithZz", "ScreaM", "RpK", "kennyS", "apEX", "NBK-", "Happy", "kioShiMa", "bodyy",
+    "ZywOo", "ALEX", "Lucky", "JaCkz", "AmaNEk", "misutaaa", "Nivera", "Kyojin", "shox", "SmithZz",
+    "FalleN", "fer", "coldzera", "TACO", "fnx", "boltz", "felps", "hen1", "lucas1", "kNgV-",
+    "HEN1", "LUCAS1", "ableJ", "trk", "vsm", "leo_drk", "PKL", "pancc", "n9xtz", "deStiNy",
+    "arT", "yuurih", "KSCERATO", "VINI", "junior", "ableJ", "trk", "vsm", "leo_drk", "PKL",
+    "EliGE", "NAF", "Twistzz", "Stewie2K", "autimatic", "Skadoodle", "nitr0", "TACO", "flusha", "JW"
+];
+
+// Массив названий команд
+const teamNames = [
+    "Cyber Wolves", "Digital Ninjas", "Pixel Warriors", "Byte Legends", "Neon Hunters",
+    "Quantum Strike", "Virtual Gladiators", "Matrix Rebels", "Code Breakers", "Data Dragons",
+    "Binary Phantoms", "Silicon Samurai", "Nano Titans", "AI Assassins", "Cloud Vikings",
+    "Fatal Error", "System Crash", "Blue Screen", "Overclocked", "Thermal Throttle",
+    "Frame Drops", "Lag Spikers", "Ping Destroyers", "Headshot Mafia", "No Scope Kings",
+    "Tactical Espionage", "Stealth Operators", "Rush B Team", "Eco Warriors", "Clutch Masters"
+];
+
+// Массив карт
+const maps = [
+    "de_dust2", "de_inferno", "de_mirage", "de_nuke", "de_overpass",
+    "de_train", "de_vertigo", "de_cache", "de_cbble", "de_ancient"
+];
+
+// Глобальные переменные
+let team1 = { players: [], name: "", favoriteMap: "", hasComebackBonus: false };
+let team2 = { players: [], name: "", favoriteMap: "", hasComebackBonus: false };
+let matchActive = false;
+let currentRound = 0;
+let team1Rounds = 0;
+let team2Rounds = 0;
+let roundTimer = 60;
+let timerInterval;
+let roundInterval;
+let currentMap;
+let isOvertime = false;
+let balance = 3500;
+let currentBet = { team: null, amount: 0 };
+let team1Coefficient = 1.0;
+let team2Coefficient = 1.0;
+let team1LostRounds = 0;
+let team2LostRounds = 0;
+let obstacles = [];
+let playerMarkers = [];
+let sightLines = [];
+let playerPositions = {};
+
+
+
+         let team1Wins = 0;
+        let savedTeams = [];
+
+         // Добавляем переменные для трансферного рынка
+        let transferPlayers = [];
+        let transferTimer = 600; // 10 минут в секундах
+        let transferInterval;
+
+            // Добавляем переменные для трансферного баланса
+        let transferBalance = 100000;
+        let canBuyPlayer = true;
+        
+
+// Элементы DOM
+const generateTeam1Btn = document.getElementById('generate-team1');
+const generateTeam2Btn = document.getElementById('generate-team2');
+const startMatchBtn = document.getElementById('start-match');
+const team1GeneratedPlayers = document.getElementById('team1-generated-players');
+const team2GeneratedPlayers = document.getElementById('team2-generated-players');
+const team1PlayersTable = document.getElementById('team1-players');
+const team2PlayersTable = document.getElementById('team2-players');
+const team1RoundsEl = document.getElementById('team1-rounds');
+const team2RoundsEl = document.getElementById('team2-rounds');
+const roundTimerEl = document.getElementById('round-timer');
+const matchScoreEl = document.getElementById('match-score');
+const mapNameEl = document.getElementById('map-name');
+const matchLogEl = document.getElementById('match-log');
+const team1NameEl = document.getElementById('team1-name');
+const team2NameEl = document.getElementById('team2-name');
+const team1GenNameEl = document.getElementById('team1-gen-name');
+const team2GenNameEl = document.getElementById('team2-gen-name');
+const team1WinBar = document.getElementById('team1-win-bar');
+const team2WinBar = document.getElementById('team2-win-bar');
+const team1WinText = document.getElementById('team1-win-text');
+const team2WinText = document.getElementById('team2-win-text');
+const team1FavoriteMapEl = document.getElementById('team1-favorite-map');
+const team2FavoriteMapEl = document.getElementById('team2-favorite-map');
+const balanceEl = document.getElementById('balance');
+const betAmountInput = document.getElementById('bet-amount');
+const placeBetTeam1Btn = document.getElementById('place-bet-team1');
+const placeBetTeam2Btn = document.getElementById('place-bet-team2');
+const team1CoeffEl = document.getElementById('team1-coeff');
+const team2CoeffEl = document.getElementById('team2-coeff');
+const miniMapEl = document.getElementById('mini-map');
+  const managementPointsEl = document.getElementById('management-points');
+        
+
+        const team1WinsEl = document.getElementById('team1-wins');
+        const resetWinsBtn = document.getElementById('reset-wins');
+        const debuffStatusEl = document.getElementById('debuff-status');
+        const saveTeam1Btn = document.getElementById('save-team1');
+        const saveTeam2Btn = document.getElementById('save-team2');
+        const savedTeamsListEl = document.getElementById('saved-teams-list');
+
+
+          // Цены для разных редкостей (min, max)
+        const TRANSFER_PRICES = {
+            'gray': [0, 10000],
+            'blue': [5000, 25000],
+            'dark-blue': [15000, 50000],
+            'purple': [35000, 100000],
+            'red': [90000, 150000],
+            'gold': [200000, 500000]
+        };
+
+
+
+
+         const WEAPONS = [
+            { name: "Glock-17", price: 0, bonus: 0, class: "" },
+            { name: "MAC-10", price: 1000, bonus: 5, class: "weapon-mac10" },
+            { name: "Galil", price: 2000, bonus: 10, class: "weapon-galil" },
+            { name: "M4A1", price: 3000, bonus: 20, class: "weapon-m4a1" },
+            { name: "AK-47", price: 4000, bonus: 30, class: "weapon-ak47" },
+            { name: "AWP", price: 5000, bonus: 50, class: "weapon-awp" }
+        ];
+
+
+
+
+
+
+         function getSwapCost(player) {
+            const playerClass = getPlayerClass(player);
+            switch(playerClass) {
+                case 'purple': return 2;
+                case 'red': return 3;
+                case 'gold': return 4;
+                default: return 1;
+            }
+        }
+
+
+
+        // Новая функция для определения класса игрока по сумме характеристик
+        function getPlayerClass(player) {
+            const totalStats = player.accuracy + player.aggression + player.defense + player.teamwork + player.stress;
+            
+            if (totalStats > 400) return 'gold';
+            if (totalStats > 350) return 'red';
+            if (totalStats > 250) return 'purple';
+            if (totalStats > 200) return 'dark-blue';
+            if (totalStats > 100) return 'blue';
+            return 'gray';
+        }
+
+
+
+         // Новая функция для обновления списка игроков для замены
+            function createPlayerMarkers() {
+        // Очищаем старые элементы
+        miniMapEl.querySelectorAll('.player-marker, .player-nickname-label').forEach(el => el.remove());
+        playerMarkers = [];
+        
+        // Функция создания одного игрока
+        const createPlayer = (player, team, xRange) => {
+            const playerClass = getPlayerClass(player);
+            const x = getRandomInt(...xRange);
+            const y = getRandomInt(20, 280);
+            
+            // Создаем маркер
+            const marker = document.createElement('div');
+            marker.className = `player-marker team${team}-marker ${playerClass}`;
+            marker.style.left = `${x}px`;
+            marker.style.top = `${y}px`;
+            
+            // Создаем никнейм
+            const nicknameLabel = document.createElement('div');
+            nicknameLabel.className = `player-nickname-label ${playerClass}`;
+            nicknameLabel.textContent = player.nickname;
+            nicknameLabel.style.left = `${x}px`;
+            nicknameLabel.style.top = `${y}px`;
+            
+            // Добавляем на карту
+            miniMapEl.appendChild(marker);
+            miniMapEl.appendChild(nicknameLabel);
+            
+            // Сохраняем данные
+            player.position = {x, y};
+            playerMarkers.push({
+                element: marker,
+                label: nicknameLabel,
+                x, y,
+                player,
+                team,
+                alive: true
+            });
+        };
+
+        // Создаем игроков команды 1 (левая сторона)
+        team1.players.forEach(player => {
+            createPlayer(player, 1, [20, 140]);
+        });
+
+        // Создаем игроков команды 2 (правая сторона)
+        team2.players.forEach(player => {
+            createPlayer(player, 2, [600, 800]);
+        });
+    }
+        
+        // Новая функция для проверки возможности замены
+      
+        
+        // Новая функция для замены игроков
+       
+
+// Генерация случайного числа в диапазоне
+function getRandomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// Генерация случайного никнейма
+function generateNickname() {
+    return nicknames[getRandomInt(0, nicknames.length - 1)] + getRandomInt(1, 99);
+}
+
+// Генерация случайного названия команды
+function generateTeamName() {
+    return teamNames[getRandomInt(0, teamNames.length - 1)];
+}
+
+// Генерация случайной любимой карты
+function generateFavoriteMap() {
+    return maps[getRandomInt(0, maps.length - 1)];
+}
+
+// Генерация игрока
+function generatePlayer() {
+            return {
+                nickname: generateNickname(),
+                accuracy: getRandomInt(1, 100),
+                aggression: getRandomInt(1, 100),
+                defense: getRandomInt(1, 100),
+                teamwork: getRandomInt(1, 100),
+                stress: getRandomInt(1, 100),
+                kills: 0,
+                deaths: 0,
+                alive: true,
+                originalStress: 0,
+                position: { x: 0, y: 0 },
+                money: 0,
+                weapon: WEAPONS[0] // Начинают с Glock-17
+            };
+        }
+
+// Генерация команды
+function generateTeam() {
+    const team = {
+        name: generateTeamName(),
+        favoriteMap: generateFavoriteMap(),
+        players: [],
+        hasComebackBonus: false
+    };
+    
+    for (let i = 0; i < 5; i++) {
+        team.players.push(generatePlayer());
+    }
+    
+    return team;
+}
+
+// Расчет шансов на победу команды
+function calculateWinProbability(team1, team2) {
+    // Суммируем все характеристики игроков в командах
+    const team1Power = team1.players.reduce((sum, player) => {
+        return sum + player.accuracy + player.aggression + player.defense + player.teamwork + player.stress;
+    }, 0);
+    
+    const team2Power = team2.players.reduce((sum, player) => {
+        return sum + player.accuracy + player.aggression + player.defense + player.teamwork + player.stress;
+    }, 0);
+    
+    // Добавляем небольшой случайный фактор (до 15%)
+    let team1PowerWithError = team1Power * (0.85 + Math.random() * 0.3);
+    let team2PowerWithError = team2Power * (0.85 + Math.random() * 0.3);
+    
+    // Учитываем любимую карту
+    if (currentMap === team1.favoriteMap) {
+        team1PowerWithError *= 1.1; // +10% к силе на любимой карте
+    }
+    if (currentMap === team2.favoriteMap) {
+        team2PowerWithError *= 1.1; // +10% к силе на любимой карте
+    }
+    
+    // Учитываем бонус камбэка
+    if (team1.hasComebackBonus) {
+        team1PowerWithError *= 1.05; // +5% к силе при камбэке
+    }
+    if (team2.hasComebackBonus) {
+        team2PowerWithError *= 1.05; // +5% к силе при камбэке
+    }
+    
+    const totalPower = team1PowerWithError + team2PowerWithError;
+    const team1Prob = Math.round((team1PowerWithError / totalPower) * 100);
+    const team2Prob = 100 - team1Prob;
+    
+    // Рассчитываем коэффициенты для ставок
+    const baseCoeff1 = totalPower / team1PowerWithError;
+    const baseCoeff2 = totalPower / team2PowerWithError;
+    
+    // Добавляем небольшую случайную погрешность к коэффициентам
+    team1Coefficient = parseFloat((baseCoeff1 * (0.9 + Math.random() * 0.2)).toFixed(2));
+    team2Coefficient = parseFloat((baseCoeff2 * (0.9 + Math.random() * 0.2)).toFixed(2));
+    
+    // Обновляем отображение коэффициентов
+    team1CoeffEl.textContent = team1Coefficient;
+    team2CoeffEl.textContent = team2Coefficient;
+    
+    return {
+        team1: team1Prob,
+        team2: team2Prob
+    };
+}
+
+// Обновление полосок шансов на победу
+function updateWinProbabilityBars(team1Prob, team2Prob) {
+    team1WinBar.style.width = `${team1Prob}%`;
+    team2WinBar.style.width = `${team2Prob}%`;
+    
+    // Цвет полоски от красного к зеленому в зависимости от шанса
+    const team1Color = `hsl(${team1Prob * 1.2}, 80%, 50%)`;
+    const team2Color = `hsl(${team2Prob * 1.2}, 80%, 50%)`;
+    
+    team1WinBar.style.backgroundColor = team1Color;
+    team2WinBar.style.backgroundColor = team2Color;
+    
+    team1WinText.textContent = `${team1Prob}%`;
+    team2WinText.textContent = `${team2Prob}%`;
+}
+
+// Отображение сгенерированных команд
+   function displayGeneratedTeams() {
+            team1GeneratedPlayers.innerHTML = '';
+            team2GeneratedPlayers.innerHTML = '';
+            
+            if (team1.players.length > 0) {
+                team1.players.forEach(player => {
+                    const playerClass = getPlayerClass(player);
+                    const playerEl = document.createElement('div');
+                    playerEl.className = `player-stats ${playerClass}`;
+                    playerEl.innerHTML = `
+                        <p class="player-nickname">${player.nickname}</p>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-name">Меткость:</span>
+                                <span class="stat-value">${player.accuracy}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-name">Агрессия:</span>
+                                <span class="stat-value">${player.aggression}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-name">Защита:</span>
+                                <span class="stat-value">${player.defense}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-name">Тимплей:</span>
+                                <span class="stat-value">${player.teamwork}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-name">Стресс:</span>
+                                <span class="stat-value">${player.stress}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-name">Сумма:</span>
+                                <span class="stat-value">${player.accuracy + player.aggression + player.defense + player.teamwork + player.stress}</span>
+                            </div>
+                        </div>
+                    `;
+                    team1GeneratedPlayers.appendChild(playerEl);
+                });
+                
+                team1FavoriteMapEl.textContent = `Любимая карта: ${team1.favoriteMap}`;
+                team1FavoriteMapEl.classList.remove('favorite-map-active');
+            }
+            
+            if (team2.players.length > 0) {
+                team2.players.forEach(player => {
+                    const playerClass = getPlayerClass(player);
+                    const playerEl = document.createElement('div');
+                    playerEl.className = `player-stats ${playerClass}`;
+                    playerEl.innerHTML = `
+                        <p class="player-nickname">${player.nickname}</p>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-name">Меткость:</span>
+                                <span class="stat-value">${player.accuracy}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-name">Агрессия:</span>
+                                <span class="stat-value">${player.aggression}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-name">Защита:</span>
+                                <span class="stat-value">${player.defense}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-name">Тимплей:</span>
+                                <span class="stat-value">${player.teamwork}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-name">Стресс:</span>
+                                <span class="stat-value">${player.stress}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-name">Сумма:</span>
+                                <span class="stat-value">${player.accuracy + player.aggression + player.defense + player.teamwork + player.stress}</span>
+                            </div>
+                        </div>
+                    `;
+                    team2GeneratedPlayers.appendChild(playerEl);
+                });
+                
+                team2FavoriteMapEl.textContent = `Любимая карта: ${team2.favoriteMap}`;
+                team2FavoriteMapEl.classList.remove('favorite-map-active');
+            }
+            
+            // Обновляем названия команд
+            team1NameEl.textContent = team1.name || "Команда 1";
+            team2NameEl.textContent = team2.name || "Команда 2";
+            team1GenNameEl.textContent = team1.name || "Команда 1";
+            team2GenNameEl.textContent = team2.name || "Команда 2";
+            
+            // Рассчитываем и обновляем шансы на победу, если обе команды сгенерированы
+            if (team1.players.length > 0 && team2.players.length > 0) {
+                const winProb = calculateWinProbability(team1, team2);
+                updateWinProbabilityBars(winProb.team1, winProb.team2);
+                startMatchBtn.disabled = false;
+            } else {
+                startMatchBtn.disabled = false;
+            }
+            
+            // Обновляем списки для замены
+            
+        }
+
+// Отображение игроков в игровом поле
+function displayPlayersInGame() {
+    team1PlayersTable.innerHTML = '';
+    team2PlayersTable.innerHTML = '';
+    
+    team1.players.forEach(player => {
+        const playerClass = getPlayerClass(player);
+        const row = document.createElement('tr');
+        row.className = playerClass;
+        if (!player.alive) row.classList.add('dead');
+        if (player.inForm) row.classList.add('in-form'); // Добавляем класс для игроков в форме
+        
+        row.innerHTML = `
+            <td>
+                ${player.nickname}<br>
+                <span class="player-money">$${player.money}</span> | 
+                <span class="player-weapon ${player.weapon.class}">${player.weapon.name}</span>
+                ${player.inForm ? '<span class="player-form">🔥</span>' : ''}
+            </td>
+            <td>${player.kills}</td>
+            <td>${player.deaths}</td>
+        `;
+        team1PlayersTable.appendChild(row);
+    });
+    
+    // Аналогично для team2
+    team2.players.forEach(player => {
+        const playerClass = getPlayerClass(player);
+        const row = document.createElement('tr');
+        row.className = playerClass;
+        if (!player.alive) row.classList.add('dead');
+        if (player.inForm) row.classList.add('in-form');
+        
+        row.innerHTML = `
+            <td>
+                ${player.nickname}<br>
+                <span class="player-money">$${player.money}</span> | 
+                <span class="player-weapon ${player.weapon.class}">${player.weapon.name}</span>
+                ${player.inForm ? '<span class="player-form">🔥</span>' : ''}
+            </td>
+            <td>${player.kills}</td>
+            <td>${player.deaths}</td>
+        `;
+        team2PlayersTable.appendChild(row);
+    });
+}
+
+        
+        // Добавляем функцию покупки оружия
+         function buyBestWeapon(player) {
+        // Если у игрока уже есть оружие (кроме Glock-17), не покупаем новое
+        if (player.weapon.price > 0) {
+            return false;
+        }
+
+        // Сортируем оружие по цене (от дорогого к дешевому)
+        const availableWeapons = [...WEAPONS]
+            .sort((a, b) => b.price - a.price)
+            .filter(w => w.price <= player.money && w.price > 0);
+        
+        if (availableWeapons.length > 0) {
+            player.weapon = availableWeapons[0];
+            player.money -= availableWeapons[0].price;
+            return true;
+        }
+        return false;
+    }
+
+// Создание мини-карты
+ function createMiniMap() {
+            miniMapEl.innerHTML = '';
+            obstacles = [];
+            playerMarkers = [];
+            sightLines = [];
+            playerPositions = {};
+
+            // Создаем случайные препятствия (20-40 штук)
+            const obstacleCount = getRandomInt(15, 20);
+            for (let i = 0; i < obstacleCount; i++) {
+                const obstacle = document.createElement('div');
+                obstacle.className = 'obstacle';
+                
+                const size = getRandomInt(40, 70);
+                const x = getRandomInt(50, 750 - size); // Не слишком близко к краям
+                const y = getRandomInt(20, 280 - size);
+                
+                obstacle.style.width = size + 'px';
+                obstacle.style.height = size + 'px';
+                obstacle.style.left = x + 'px';
+                obstacle.style.top = y + 'px';
+                
+                miniMapEl.appendChild(obstacle);
+                obstacles.push({x, y, width: size, height: size});
+            }
+
+            // Создаем маркеры игроков
+            createPlayerMarkers();
+        }
+
+        // Обновленная функция для создания маркеров игроков
+        function createPlayerMarkers() {
+            // Удаляем старые маркеры
+            playerMarkers.forEach(marker => {
+                if (marker.element && marker.element.parentNode) {
+                    miniMapEl.removeChild(marker.element);
+                }
+            });
+            playerMarkers = [];
+            
+            // Создаем маркеры для команды 1 (синие)
+            team1.players.forEach((player, index) => {
+                const marker = document.createElement('div');
+                const playerClass = getPlayerClass(player);
+                marker.className = `player-marker team1-marker ${playerClass}`;
+                
+                // Начальная позиция (левая часть карты)
+                const x = getRandomInt(20, 140);
+                const y = getRandomInt(20, 280);
+                
+                marker.style.left = x + 'px';
+                marker.style.top = y + 'px';
+                
+                miniMapEl.appendChild(marker);
+                player.position = { x, y };
+                playerMarkers.push({
+                    element: marker,
+                    x, y,
+                    player,
+                    team: 1,
+                    alive: true
+                });
+                playerPositions[player.nickname] = { x, y };
+            });
+            
+            // Создаем маркеры для команды 2 (красные)
+            team2.players.forEach((player, index) => {
+                const marker = document.createElement('div');
+                const playerClass = getPlayerClass(player);
+                marker.className = `player-marker team2-marker ${playerClass}`;
+                
+                // Начальная позиция (правая часть карты)
+                const x = getRandomInt(600, 800);
+                const y = getRandomInt(20, 280);
+                
+                marker.style.left = x + 'px';
+                marker.style.top = y + 'px';
+                
+                miniMapEl.appendChild(marker);
+                player.position = { x, y };
+                playerMarkers.push({
+                    element: marker,
+                    x, y,
+                    player,
+                    team: 2,
+                    alive: true
+                });
+                playerPositions[player.nickname] = { x, y };
+            });
+        }
+
+        // Функция для проверки коллизий с препятствиями
+        function checkCollision(x, y, radius) {
+            for (const obstacle of obstacles) {
+                // Проверяем столкновение круга с прямоугольником
+                const closestX = Math.max(obstacle.x, Math.min(x, obstacle.x + obstacle.width));
+                const closestY = Math.max(obstacle.y, Math.min(y, obstacle.y + obstacle.height));
+                
+                const distanceX = x - closestX;
+                const distanceY = y - closestY;
+                
+                if ((distanceX * distanceX + distanceY * distanceY) < (radius * radius)) {
+                    return true; // Коллизия обнаружена
+                }
+            }
+            return false; // Коллизий нет
+        }
+
+        // Обновленная функция для перемещения игроков с проверкой коллизий
+        function updatePlayerPositions() {
+        playerMarkers.forEach(marker => {
+            if (marker.alive) {
+                // Новые координаты
+                marker.x = Math.max(10, Math.min(780, marker.x + getRandomInt(-25, 25)));
+                marker.y = Math.max(10, Math.min(290, marker.y + getRandomInt(-25, 25)));
+                
+                // Обновляем позиции
+                marker.element.style.left = `${marker.x}px`;
+                marker.element.top = `${marker.y}px`;
+                marker.label.style.left = `${marker.x}px`;
+                marker.label.style.top = `${marker.y}px`;
+            } else {
+                marker.element.style.display = 'none';
+                marker.label.style.display = 'none';
+            }
+        });
+    }
+
+// Создание маркеров игроков на мини-карте
+function createPlayerMarkers() {
+    // Удаляем старые маркеры
+    playerMarkers.forEach(marker => {
+        if (marker.element && marker.element.parentNode) {
+            miniMapEl.removeChild(marker.element);
+        }
+    });
+    playerMarkers = [];
+    
+    // Создаем маркеры для команды 1 (синие)
+    team1.players.forEach((player, index) => {
+        const marker = document.createElement('div');
+        marker.className = 'player-marker team1-marker';
+        
+        // Начальная позиция (левая часть карты)
+        const x = getRandomInt(20, 140);
+        const y = getRandomInt(20, 280);
+        
+        marker.style.left = x + 'px';
+        marker.style.top = y + 'px';
+        
+        miniMapEl.appendChild(marker);
+        player.position = { x, y };
+        playerMarkers.push({
+            element: marker,
+            x, y,
+            player,
+            team: 1,
+            alive: true
+        });
+        playerPositions[player.nickname] = { x, y };
+    });
+    
+    // Создаем маркеры для команды 2 (красные)
+    team2.players.forEach((player, index) => {
+        const marker = document.createElement('div');
+        marker.className = 'player-marker team2-marker';
+        
+        // Начальная позиция (правая часть карты)
+        const x = getRandomInt(600, 800);
+        const y = getRandomInt(20, 280);
+        
+        marker.style.left = x + 'px';
+        marker.style.top = y + 'px';
+        
+        miniMapEl.appendChild(marker);
+        player.position = { x, y };
+        playerMarkers.push({
+            element: marker,
+            x, y,
+            player,
+            team: 2,
+            alive: true
+        });
+        playerPositions[player.nickname] = { x, y };
+    });
+}
+
+// Функция для проверки пересечения линии с препятствиями
+function lineIntersectsObstacle(x1, y1, x2, y2) {
+    for (const obstacle of obstacles) {
+        // Проверяем пересечение с каждой стороной препятствия
+        const sides = [
+            {x1: obstacle.x, y1: obstacle.y, x2: obstacle.x + obstacle.width, y2: obstacle.y}, // верх
+            {x1: obstacle.x + obstacle.width, y1: obstacle.y, x2: obstacle.x + obstacle.width, y2: obstacle.y + obstacle.height}, // право
+            {x1: obstacle.x, y1: obstacle.y + obstacle.height, x2: obstacle.x + obstacle.width, y2: obstacle.y + obstacle.height}, // низ
+            {x1: obstacle.x, y1: obstacle.y, x2: obstacle.x, y2: obstacle.y + obstacle.height} // лево
+        ];
+        
+        for (const side of sides) {
+            if (linesIntersect(x1, y1, x2, y2, side.x1, side.y1, side.x2, side.y2)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Функция для проверки пересечения двух линий
+function linesIntersect(x1, y1, x2, y2, x3, y3, x4, y4) {
+    const denom = (y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1);
+    if (denom === 0) return false; // Линии параллельны
+    
+    const ua = ((x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)) / denom;
+    const ub = ((x2 - x1) * (y1 - y3) - (y2 - y1) * (x1 - x3)) / denom;
+    
+    return ua >= 0 && ua <= 1 && ub >= 0 && ub <= 1;
+}
+
+// Обновление позиций игроков на карте
+function updatePlayerPositions() {
+    playerMarkers.forEach(marker => {
+        if (marker.alive) {
+            // Перемещаем игрока в случайном направлении
+            const moveX = getRandomInt(-25, 25);
+            const moveY = getRandomInt(-25, 25);
+            
+            // Ограничиваем движение в пределах карты
+            marker.x = Math.max(10, Math.min(780, marker.x + moveX));
+            marker.y = Math.max(10, Math.min(290, marker.y + moveY));
+            
+            marker.element.style.left = marker.x + 'px';
+            marker.element.style.top = marker.y + 'px';
+            marker.player.position = { x: marker.x, y: marker.y };
+        }
+    });
+}
+
+// Обновление таймера раунда
+function updateRoundTimer() {
+    const seconds = roundTimer % 60;
+    
+    if (isOvertime) {
+        roundTimerEl.innerHTML = `<span class="overtime">+${seconds < 10 ? '0' : ''}${seconds}</span>`;
+    } else {
+        roundTimerEl.textContent = `0:${seconds < 10 ? '0' : ''}${seconds}`;
+    }
+    
+    if (roundTimer === 0) {
+        endRound();
+    } else {
+        roundTimer--;
+    }
+}
+
+// Расчет шанса на убийство
+ function calculateKillChance(attacker, defender, attackerTeam, defenderTeam, teamTeamwork, deadTeammates) {
+    let chance = attacker.accuracy + 
+               (attacker.defense - defender.aggression) + 
+               (teamTeamwork / 5) + 
+               (attacker.originalStress * (1 - 0.2 * deadTeammates)) +
+               attacker.weapon.bonus;
+    
+    // Проверяем форму игрока (K/D >= 2)
+    if (attacker.deaths === 0 || (attacker.kills / attacker.deaths >= 2)) {
+        chance *= 1.25; // +25% к шансу убийства
+        attacker.inForm = true;
+    } else {
+        attacker.inForm = false;
+    }
+    
+    // Добавляем бонусы команды
+    if (attackerTeam === team1 && attackerTeam.bonuses) {
+        chance += attackerTeam.bonuses.killChance || 0;
+    }
+    
+    return Math.max(10, Math.min(90, chance));
+}
+
+
+// Симуляция боя
+function simulateFight() {
+            // Удаляем старые линии обзора
+            sightLines.forEach(line => {
+                if (line.element && line.element.parentNode) {
+                    miniMapEl.removeChild(line.element);
+                }
+            });
+            sightLines = [];
+            
+            // Проверяем количество живых игроков
+            const aliveTeam1 = team1.players.filter(p => p.alive).length;
+            const aliveTeam2 = team2.players.filter(p => p.alive).length;
+            
+            if (aliveTeam1 === 0 || aliveTeam2 === 0) {
+                endRound();
+                return;
+            }
+            
+            // Обновляем позиции игроков
+            updatePlayerPositions();
+            
+            // Находим все возможные пары игроков, которые видят друг друга
+            const possiblePairs = [];
+            
+            const team1Markers = playerMarkers.filter(m => m.team === 1 && m.player.alive && m.alive);
+            const team2Markers = playerMarkers.filter(m => m.team === 2 && m.player.alive && m.alive);
+            
+            for (const marker1 of team1Markers) {
+                for (const marker2 of team2Markers) {
+                    // Проверяем видимость - используем центры маркеров
+                    const x1 = marker1.x + 6;
+                    const y1 = marker1.y + 6;
+                    const x2 = marker2.x + 6;
+                    const y2 = marker2.y + 6;
+                    
+                    if (!lineIntersectsObstacle(x1, y1, x2, y2)) {
+                        possiblePairs.push([marker1, marker2]);
+                        
+                        // Визуализируем линию обзора
+                        const line = document.createElement('div');
+                        line.className = 'sight-line';
+                        
+                        const dx = x2 - x1;
+                        const dy = y2 - y1;
+                        const length = Math.sqrt(dx * dx + dy * dy);
+                        const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                        
+                        line.style.width = length + 'px';
+                        line.style.left = x1 + 'px';
+                        line.style.top = y1 + 'px';
+                        line.style.transform = `rotate(${angle}deg)`;
+                        
+                        miniMapEl.appendChild(line);
+                        sightLines.push({element: line});
+                    }
+                }
+            }
+            
+            // Если нет пар, которые видят друг друга - пропускаем бой
+            if (possiblePairs.length === 0) {
+                // addLogEntry("Игроки не видят друг друга из-за препятствий");
+                return;
+            }
+            
+            // Выбираем случайную пару из видимых друг другу игроков
+            const pair = possiblePairs[getRandomInt(0, possiblePairs.length - 1)];
+            const attacker1 = pair[0];
+            const attacker2 = pair[1];
+            
+            // Дальше обычная логика боя...
+            const team1Teamwork = team1.players.reduce((sum, p) => sum + p.teamwork, 0);
+            const team2Teamwork = team2.players.reduce((sum, p) => sum + p.teamwork, 0);
+            
+            const deadTeam1 = team1.players.filter(p => !p.alive).length;
+            const deadTeam2 = team2.players.filter(p => !p.alive).length;
+            
+            // Исправленный вызов calculateKillChance
+            const chance1 = calculateKillChance(
+                attacker1.player, 
+                attacker2.player,
+                team1, 
+                team2,
+                team1Teamwork, 
+                deadTeam1
+            );
+            
+            const chance2 = calculateKillChance(
+                attacker2.player, 
+                attacker1.player,
+                team2, 
+                team1,
+                team2Teamwork, 
+                deadTeam2
+            );
+            
+            const total = chance1 + chance2;
+            const random = Math.random() * total;
+            
+            if (random < chance1) {
+                // Игрок из команды 1 убивает игрока из команды 2
+                attacker1.player.kills++;
+                attacker1.player.money += 1000; // $1000 за убийство
+                attacker2.player.deaths++;
+                attacker2.player.alive = false;
+                attacker2.alive = false;
+                
+                // Анимация убийства на карте
+                attacker1.element.classList.add('player-killer');
+                attacker2.element.classList.add('player-killed');
+                
+                setTimeout(() => {
+                    attacker1.element.classList.remove('player-killer');
+                    attacker2.element.classList.remove('player-killed');
+                    attacker2.element.style.display = 'none'; // Скрываем убитого
+                }, 1000);
+                
+                // Анимация в таблице
+                const killedRows = document.querySelectorAll(`#team2-players tr`);
+                const killerRows = document.querySelectorAll(`#team1-players tr`);
+                
+                const killedIndex = team2.players.findIndex(p => p.nickname === attacker2.player.nickname);
+                const killerIndex = team1.players.findIndex(p => p.nickname === attacker1.player.nickname);
+                
+                if (killerIndex >= 0 && killerIndex < killerRows.length) {
+                    killerRows[killerIndex].classList.add('player-killer');
+                    setTimeout(() => killerRows[killerIndex].classList.remove('player-killer'), 1000);
+                }
+                
+                if (killedIndex >= 0 && killedIndex < killedRows.length) {
+                    killedRows[killedIndex].classList.add('player-killed');
+                    setTimeout(() => killedRows[killedIndex].classList.remove('player-killed'), 1000);
+                }
+                
+                addLogEntry(`${attacker1.player.nickname} убивает ${attacker2.player.nickname}`);
+            } else {
+                // Игрок из команды 2 убивает игрока из команды 1
+                attacker2.player.kills++;
+                attacker1.player.deaths++;
+                 attacker2.player.money += 1000; // $1000 за убийство
+                attacker1.player.alive = false;
+                attacker1.alive = false;
+                
+                // Анимация убийства на карте
+                attacker2.element.classList.add('player-killer');
+                attacker1.element.classList.add('player-killed');
+                
+                setTimeout(() => {
+                    attacker2.element.classList.remove('player-killer');
+                    attacker1.element.classList.remove('player-killed');
+                    attacker1.element.style.display = 'none'; // Скрываем убитого
+                }, 1000);
+                
+                // Анимация в таблице
+                const killedRows = document.querySelectorAll(`#team1-players tr`);
+                const killerRows = document.querySelectorAll(`#team2-players tr`);
+                
+                const killedIndex = team1.players.findIndex(p => p.nickname === attacker1.player.nickname);
+                const killerIndex = team2.players.findIndex(p => p.nickname === attacker2.player.nickname);
+                
+                if (killerIndex >= 0 && killerIndex < killerRows.length) {
+                    killerRows[killerIndex].classList.add('player-killer');
+                    setTimeout(() => killerRows[killerIndex].classList.remove('player-killer'), 1000);
+                }
+                
+                if (killedIndex >= 0 && killedIndex < killedRows.length) {
+                    killedRows[killedIndex].classList.add('player-killed');
+                    setTimeout(() => killedRows[killedIndex].classList.remove('player-killed'), 1000);
+                }
+                
+                addLogEntry(`${attacker2.player.nickname} убивает ${attacker1.player.nickname}`);
+            }
+            
+            // Обновляем отображение
+            displayPlayersInGame();
+            
+            // Проверяем, не закончился ли раунд
+            if (team1.players.filter(p => p.alive).length === 0 || 
+                team2.players.filter(p => p.alive).length === 0) {
+                endRound();
+            }
+        }
+
+// Завершение раунда
+function endRound() {
+    // Останавливаем таймеры
+    clearInterval(timerInterval);
+    clearInterval(roundInterval);
+
+    // Определяем количество живых игроков
+    const aliveTeam1 = team1.players.filter(p => p.alive).length;
+    const aliveTeam2 = team2.players.filter(p => p.alive).length;
+
+    let roundWinner;
+
+    // Определяем победителя раунда
+    if (aliveTeam1 > aliveTeam2) {
+        team1Rounds++;
+        roundWinner = team1.name;
+        team2LostRounds++;
+        team1LostRounds = 0;
+
+        // Проверяем камбэк для команды 2
+        if (team2LostRounds >= 5 && !team2.hasComebackBonus) {
+            team2.hasComebackBonus = true;
+            addLogEntry(`<span class="comeback-bonus">${team2.name} получает бонус камбэка (+5% к шансу убийства)!</span>`);
+        }
+    } else if (aliveTeam2 > aliveTeam1) {
+        team2Rounds++;
+        roundWinner = team2.name;
+        team1LostRounds++;
+        team2LostRounds = 0;
+
+        // Проверяем камбэк для команды 1
+        if (team1LostRounds >= 5 && !team1.hasComebackBonus) {
+            team1.hasComebackBonus = true;
+            addLogEntry(`<span class="comeback-bonus">${team1.name} получает бонус камбэка (+5% к шансу убийства)!</span>`);
+        }
+    } else {
+        
+        // Ничья (если все умерли одновременно)
+        addLogEntry(`Раунд ${currentRound} завершился ничьей!`);
+        startRound();
+        return;
+    }
+
+    // Сбрасываем флаг овертайма
+    isOvertime = false;
+
+    // Обновляем счет на экране
+    team1RoundsEl.textContent = team1Rounds;
+    team2RoundsEl.textContent = team2Rounds;
+    matchScoreEl.textContent = `${team1Rounds} : ${team2Rounds}`;
+
+    // Добавляем запись в лог
+    addLogEntry(`Раунд ${currentRound} завершен. Победитель: <span class="round-winner">${roundWinner}</span>`);
+
+    // Проверяем, закончен ли матч
+    if (team1Rounds >= 11 || team2Rounds >= 11) {
+        endMatch();
+        return;
+    }
+
+    // Проверяем условия для разблокировки бонусов
+            if (team1Rounds < team2Rounds) {
+                const lostRounds = team2Rounds - team1Rounds;
+                
+                if (lostRounds >= 5 && unlockedBonuses === 0) {
+                    unlockBonus();
+                    addLogEntry("Доступен бонус #1 (проиграно 5 раундов)");
+                }
+                else if (lostRounds >= 10 && unlockedBonuses === 1) {
+                    unlockBonus();
+                    addLogEntry("Доступен бонус #2 (проиграно 10 раундов)");
+                }
+            }
+
+    // Начинаем новый раунд через 3 секунды
+    setTimeout(startRound, 3000);
+}
+
+// Завершение матча
+  function endMatch() {
+            matchActive = false;
+            startMatchBtn.disabled = false;
+            generateTeam1Btn.disabled = false;
+            generateTeam2Btn.disabled = false;
+            
+            const matchWinner = team1Rounds > team2Rounds ? team1.name : team2.name;
+            const matchLoser = team1Rounds > team2Rounds ? team2.name : team1.name;
+            const winnerScore = Math.max(team1Rounds, team2Rounds);
+            const loserScore = Math.min(team1Rounds, team2Rounds);
+            
+            addLogEntry(`Матч завершен! Победитель: <span class="round-winner">${matchWinner}</span> (${winnerScore}:${loserScore})`);
+            
+            // Обновляем очки управления
+            if (team1Rounds !== 0 || team2Rounds !== 0) {
+                if (team1Rounds > team2Rounds) {
+                     // Начисление за победу (25k-100k)
+                const prize = getRandomInt(25000, 100000);
+                transferBalance += prize;
+                addLogEntry(`Победа! Начислено $${prize.toLocaleString()} на трансферный баланс`);
+                updateTransferBalance();
+                    managementPoints + 2;
+                    addLogEntry(`+1 очко управления (текущий баланс: ${managementPoints})`);
+                    
+                    
+                    
+                    // Увеличиваем счетчик побед
+                    team1Wins++;
+                    team1WinsEl.textContent = team1Wins;
+                } else if (team1Rounds < team2Rounds && managementPoints > 0) {
+                    managementPoints--;
+                    addLogEntry(`-1 очко управления (текущий баланс: ${managementPoints})`);
+                    
+                    // Поражение команды 1 - накладываем дебафф
+                    debuffStatusEl.textContent = "Дебафф: активен (-5% к шансу убийства)";
+                    debuffStatusEl.classList.add("debuff-active");
+                    addLogEntry(`<span class="debuff-active">Команда 1 получает дебафф -5% к шансу убийства на следующий матч!</span>`);
+                }
+                managementPointsEl.textContent = managementPoints;
+            }
+            
+            // Обработка ставки
+            if (currentBet.team) {
+                const isWinner = (currentBet.team === 1 && team1Rounds > team2Rounds) || 
+                                (currentBet.team === 2 && team2Rounds > team1Rounds);
+                
+                if (isWinner) {
+                    const winAmount = Math.floor(currentBet.amount * 
+                        (currentBet.team === 1 ? team1Coefficient : team2Coefficient));
+                    balance += winAmount;
+                    addLogEntry(`Ваша ставка выиграла! Вы получаете ${winAmount} ₽`);
+                } else {
+                    balance -= currentBet.amount;
+                    addLogEntry(`Ставка проиграла. Вы теряете ${currentBet.amount} ₽`);
+                }
+                
+                // Обновляем баланс
+                balanceEl.textContent = balance;
+                
+                // Сбрасываем ставку
+                currentBet = { team: null, amount: 0 };
+            }
+             saveGameState();
+        }
+// Начало раунда
+   function startRound() {
+        createPlayerMarkers();
+        currentRound++;
+        roundTimer = 60;
+        
+        // Возвращаем всех игроков к жизни
+         createPlayerMarkers();
+    currentRound++;
+    roundTimer = 60;
+    
+    // Возвращаем всех игроков к жизни
+    team1.players.forEach(p => {
+        p.alive = true;
+        p.stress = p.originalStress;
+        p.inForm = false; // Сбрасываем форму в начале раунда
+        if (p.deaths > 0) {
+            p.weapon = WEAPONS[0];
+        }
+        if (p.weapon.price === 0) {
+            buyBestWeapon(p);
+        }
+    });
+    
+    // Аналогично для team2...
+    team2.players.forEach(p => {
+        p.alive = true;
+        p.stress = p.originalStress;
+        p.inForm = false;
+        if (p.deaths > 0) {
+            p.weapon = WEAPONS[0];
+        }
+        if (p.weapon.price === 0) {
+            buyBestWeapon(p);
+        }
+    });
+        
+        // Обновляем отображение
+        displayPlayersInGame();
+        
+        // Запускаем таймер
+        timerInterval = setInterval(updateRoundTimer, 1000);
+        roundInterval = setInterval(simulateFight, getRandomInt(100, 100));
+    }
+
+// Начало матча
+function startMatch() {
+            matchActive = true;
+            currentRound = 0;
+            team1Rounds = 0;
+            team2Rounds = 0;
+            isOvertime = false;
+            
+            // Сбрасываем бонусы камбэка
+            team1.hasComebackBonus = false;
+            team2.hasComebackBonus = false;
+            team1LostRounds = 0;
+            team2LostRounds = 0;
+            
+            // Обнуляем статистику игроков (убийства/смерти)
+            team1.players.forEach(p => {
+                p.kills = 0;
+                p.deaths = 0;
+                p.alive = true;
+                p.originalStress = p.stress;
+            });
+            
+            team2.players.forEach(p => {
+                p.kills = 0;
+                p.deaths = 0;
+                p.alive = true;
+                p.originalStress = p.stress;
+            });
+            
+            // Выбираем случайную карту
+            currentMap = maps[getRandomInt(0, maps.length - 1)];
+            mapNameEl.textContent = currentMap;
+            
+            // Очищаем лог
+            matchLogEl.innerHTML = '';
+            addLogEntry(`Матч начался на карте ${currentMap}`);
+            addLogEntry(`${team1.name} vs ${team2.name}`);
+            
+            // Обновляем интерфейс
+            team1RoundsEl.textContent = '0';
+            team2RoundsEl.textContent = '0';
+            matchScoreEl.textContent = '0 : 0';
+            
+            // Блокируем кнопки
+            startMatchBtn.disabled = false;
+            generateTeam1Btn.disabled = false;
+            generateTeam2Btn.disabled = false;
+            
+            // Рассчитываем коэффициенты
+            const winProb = calculateWinProbability(team1, team2);
+            updateWinProbabilityBars(winProb.team1, winProb.team2);
+            
+            // Создаем мини-карту
+            createMiniMap();
+
+            
+            // Начинаем первый раунд
+             resetBonuses();
+            startRound();
+             saveGameState();
+        }
+
+// Добавление записи в лог
+function addLogEntry(message) {
+    const now = new Date();
+    const hours = now.getHours().toString().padStart(2, '0');
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    const seconds = now.getSeconds().toString().padStart(2, '0');
+    const timeString = `[${hours}:${minutes}:${seconds}]`;
+    
+    const logEntry = document.createElement('div');
+    logEntry.className = 'log-entry';
+    logEntry.innerHTML = `<span class="log-time">${timeString}</span> ${message}`;
+    
+    matchLogEl.appendChild(logEntry);
+    matchLogEl.scrollTop = matchLogEl.scrollHeight;
+}
+
+// Размещение ставки
+function placeBet(team) {
+    const amount = parseInt(betAmountInput.value);
+    
+    if (isNaN(amount) || amount < 10) {
+        addLogEntry("Минимальная ставка - 10 ₽");
+        return;
+    }
+    
+    if (amount > balance) {
+        addLogEntry("Недостаточно средств на балансе");
+        return;
+    }
+    
+    currentBet = {
+        team: team,
+        amount: amount
+    };
+    
+    addLogEntry(`Ставка ${amount} ₽ на ${team === 1 ? team1.name : team2.name} принята!`);
+}
+
+// Обработчики событий
+generateTeam1Btn.addEventListener('click', () => {
+    team1 = generateTeam();
+    displayGeneratedTeams();
+});
+
+generateTeam2Btn.addEventListener('click', () => {
+    team2 = generateTeam();
+    displayGeneratedTeams();
+});
+
+startMatchBtn.addEventListener('click', startMatch);
+
+placeBetTeam1Btn.addEventListener('click', () => placeBet(1));
+placeBetTeam2Btn.addEventListener('click', () => placeBet(2));
+
+// Инициализация баланса
+balanceEl.textContent = balance;
+
+ // Добавляем обработчик для кнопки замены
+       
+        
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', () => {
+            
+        });
+
+
+
+      
+
+
+
+        function saveTeam(team, teamName) {
+            // Клонируем объект команды
+            const teamCopy = JSON.parse(JSON.stringify(team));
+            teamCopy.name = teamName;
+            
+            // Добавляем команду в список сохраненных
+            savedTeams.push(teamCopy);
+            
+            // Обновляем список сохраненных команд
+            updateSavedTeamsList();
+            
+            addLogEntry(`Команда "${teamName}" сохранена!`);
+        }
+        
+        // Функция обновления списка сохраненных команд
+        function updateSavedTeamsList() {
+            savedTeamsListEl.innerHTML = '';
+            
+            savedTeams.forEach((team, index) => {
+                const teamEl = document.createElement('div');
+                teamEl.className = 'saved-team';
+                teamEl.textContent = team.name;
+                teamEl.addEventListener('click', () => {
+                    // Загружаем команду как команду 2
+                    team2 = JSON.parse(JSON.stringify(team));
+                    displayGeneratedTeams();
+                    addLogEntry(`Команда "${team.name}" загружена как команда 2`);
+                });
+                savedTeamsListEl.appendChild(teamEl);
+            });
+        }
+        
+        // Добавляем обработчики для новых кнопок
+        saveTeam1Btn.addEventListener('click', () => {
+            if (team1.players.length === 0) {
+                addLogEntry("Команда 1 не сгенерирована!");
+                return;
+            }
+            
+            const teamName = prompt("Введите название для команды:", team1.name);
+            if (teamName) {
+                saveTeam(team1, teamName);
+            }
+        });
+        
+        saveTeam2Btn.addEventListener('click', () => {
+            if (team2.players.length === 0) {
+                addLogEntry("Команда 2 не сгенерирована!");
+                return;
+            }
+            
+            const teamName = prompt("Введите название для команды:", team2.name);
+            if (teamName) {
+                saveTeam(team2, teamName);
+            }
+        });
+        
+        // Обработчик сброса счетчика побед
+        resetWinsBtn.addEventListener('click', () => {
+            team1Wins = 0;
+            team1WinsEl.textContent = '0';
+            addLogEntry("Счетчик побед команды 1 сброшен");
+        });
+        
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', () => {
+            updateSavedTeamsList();
+        });
+
+
+
+         // Функция генерации случайных игроков для трансферного рынка
+        function generateTransferPlayers() {
+            transferPlayers = [];
+            const transferPlayersEl = document.getElementById('transfer-players');
+            transferPlayersEl.innerHTML = '';
+            
+            for (let i = 0; i < 5; i++) {
+                const player = generatePlayer();
+                const playerClass = getPlayerClass(player);
+                player.price = generatePlayerPrice(playerClass);
+                transferPlayers.push(player);
+                
+                const playerEl = document.createElement('div');
+                playerEl.className = `transfer-player ${transferBalance >= player.price ? 'affordable' : 'unaffordable'}`;
+                playerEl.dataset.index = i;
+                
+                playerEl.innerHTML = `
+                    <div class="transfer-player-rarity rarity-${playerClass}"></div>
+                    <div class="transfer-player-name">${player.nickname}</div>
+                    <div class="transfer-player-price">$${player.price.toLocaleString()}</div>
+                    <div class="transfer-player-unknown">Характеристики скрыты</div>
+                `;
+                
+                if (canBuyPlayer && transferBalance >= player.price) {
+                    playerEl.addEventListener('click', () => buyTransferPlayer(i));
+                }
+                
+                transferPlayersEl.appendChild(playerEl);
+            }
+            
+            canBuyPlayer = true;
+            transferTimer = 600;
+            updateTransferTimer();
+            updateTransferBalance();
+        }
+        
+        // Функция покупки игрока с трансферного рынка
+        function buyTransferPlayer(index) {
+            if (!canBuyPlayer || index >= transferPlayers.length) return;
+            
+            const player = transferPlayers[index];
+            if (transferBalance < player.price) return;
+            
+            const playerClass = getPlayerClass(player);
+            
+            // Находим самого слабого игрока
+            let weakestIndex = team1.players.reduce((weakest, p, i) => {
+                const score = p.accuracy + p.aggression + p.defense + p.teamwork + p.stress;
+                return score < weakest.score ? {index: i, score} : weakest;
+            }, {index: 0, score: Infinity}).index;
+            
+            // Заменяем игрока
+            const replacedPlayer = team1.players[weakestIndex];
+            team1.players[weakestIndex] = {...player};
+            team1.players[weakestIndex].originalStress = player.stress;
+            
+            // Списание денег и блокировка покупок
+            transferBalance -= player.price;
+           // canBuyPlayer = false;
+            updateTransferBalance();
+            updateTransferPlayersUI();
+            
+            // Логирование
+            addLogEntry(
+                `Куплен ${player.nickname} (<span class="nickname-${playerClass}">${getRarityName(playerClass)}</span>) ` +
+                `за $${player.price.toLocaleString()}. Заменен ${replacedPlayer.nickname}`
+            );
+            
+            // Обновление интерфейса
+            displayGeneratedTeams();
+            displayPlayersInGame();
+            const winProb = calculateWinProbability(team1, team2);
+            updateWinProbabilityBars(winProb.team1, winProb.team2);
+        }
+
+    // Обновляем UI трансферных игроков
+    function updateTransferPlayersUI() {
+        const transferPlayersEl = document.getElementById('transfer-players');
+        const playerElements = transferPlayersEl.querySelectorAll('.transfer-player');
+        
+        playerElements.forEach((el, i) => {
+            if (canBuyPlayer) {
+                el.style.opacity = '1';
+                el.style.cursor = 'pointer';
+                el.style.pointerEvents = 'auto';
+            } else {
+                el.style.opacity = '0.5';
+                el.style.cursor = 'not-allowed';
+                el.style.pointerEvents = 'none';
+            }
+        });
+    }
+        
+        // Функция обновления таймера трансферного рынка
+        function updateTransferTimer() {
+            const minutes = Math.floor(transferTimer / 60);
+            const seconds = transferTimer % 60;
+            document.getElementById('transfer-timer').textContent = 
+                `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        }
+        
+        // Функция для получения названия редкости
+        function getRarityName(playerClass) {
+            const names = {
+                'gray': 'Обычный',
+                'blue': 'Редкий',
+                'dark-blue': 'Эпический',
+                'purple': 'Легендарный',
+                'red': 'Мифический',
+                'gold': 'Уникальный'
+            };
+            return names[playerClass] || '';
+        }
+        
+        // Инициализация трансферного рынка
+        function initTransferMarket() {
+            generateTransferPlayers();
+            transferInterval = setInterval(() => {
+                transferTimer--;
+                updateTransferTimer();
+                
+                if (transferTimer <= 0) {
+                    generateTransferPlayers();
+                }
+            }, 1000);
+        }
+
+         // Функция обновления отображения баланса
+        function updateTransferBalance() {
+            document.getElementById('transfer-balance').textContent = 
+                '$' + transferBalance.toLocaleString();
+        }
+        
+        // Функция генерации цены для игрока
+        function generatePlayerPrice(playerClass) {
+            const [min, max] = TRANSFER_PRICES[playerClass] || [0, 0];
+            return getRandomInt(min, max);
+        }
+
+         // Функция обновления UI игроков
+        function updateTransferPlayersUI() {
+            const transferPlayersEl = document.getElementById('transfer-players');
+            const players = transferPlayersEl.querySelectorAll('.transfer-player');
+            
+            players.forEach((el, i) => {
+                const player = transferPlayers[i];
+                const canAfford = transferBalance >= player.price;
+                
+                el.className = `transfer-player ${
+                    canAfford && canBuyPlayer ? 'affordable' : 'unaffordable'
+                }`;
+                
+                el.onclick = canAfford && canBuyPlayer ? () => buyTransferPlayer(i) : null;
+            });
+        }
+
+
+
+
+
+        // Функции для работы с сохранениями
+function saveGameState() {
+    const gameState = {
+        team1: team1,
+        team2: team2,
+        managementPoints: managementPoints,
+        team1Wins: team1Wins,
+        transferBalance: transferBalance,
+        savedTeams: savedTeams,
+        currentRound: currentRound,
+        team1Rounds: team1Rounds,
+        team2Rounds: team2Rounds,
+        currentMap: currentMap,
+        balance: balance,
+        currentBet: currentBet,
+        transferPlayers: transferPlayers,
+        transferTimer: transferTimer,
+        canBuyPlayer: canBuyPlayer
+    };
+    
+    localStorage.setItem('cyberManagerSave', JSON.stringify(gameState));
+    console.log('Игра сохранена');
+}
+
+function loadGameState() {
+    const savedData = localStorage.getItem('cyberManagerSave');
+    if (!savedData) return false;
+    
+    try {
+        const gameState = JSON.parse(savedData);
+        
+        // Восстанавливаем основные данные
+        team1 = gameState.team1 || team1;
+        team2 = gameState.team2 || team2;
+        managementPoints = gameState.managementPoints || 0;
+        team1Wins = gameState.team1Wins || 0;
+        transferBalance = gameState.transferBalance || 100000;
+        savedTeams = gameState.savedTeams || [];
+        
+        // Восстанавливаем состояние матча
+        currentRound = gameState.currentRound || 0;
+        team1Rounds = gameState.team1Rounds || 0;
+        team2Rounds = gameState.team2Rounds || 0;
+        currentMap = gameState.currentMap || '';
+        
+        // Восстанавливаем дополнительные данные
+        balance = gameState.balance || 1000;
+        currentBet = gameState.currentBet || { team: null, amount: 0 };
+        transferPlayers = gameState.transferPlayers || [];
+        transferTimer = gameState.transferTimer || 600;
+        canBuyPlayer = gameState.canBuyPlayer !== undefined ? gameState.canBuyPlayer : true;
+        
+        console.log('Игра загружена');
+        return true;
+    } catch (e) {
+        console.error('Ошибка загрузки сохранения:', e);
+        return false;
+    }
+}
+
+// Автосохранение при изменении состояния
+function setupAutosave() {
+    // Сохраняем при закрытии страницы
+    window.addEventListener('beforeunload', saveGameState);
+    
+    // Сохраняем периодически (каждые 30 сек)
+    setInterval(saveGameState, 30000);
+}
+
+// Инициализация игры с загрузкой сохранения
+function initializeGame() {
+    const loaded = loadGameState();
+    
+    if (loaded) {
+        // Обновляем интерфейс если игра была загружена
+        updateUIAfterLoad();
+    } else {
+        // Инициализируем новую игру
+        transferBalance = 100000;
+    }
+    
+    setupAutosave();
+}
+
+function updateUIAfterLoad() {
+    // Обновляем все элементы интерфейса
+    displayGeneratedTeams();
+    displayPlayersInGame();
+    updateTransferBalance();
+    updateWinProbabilityBars();
+    updateTransferPlayersUI();
+    
+    // Если был активен матч - показываем соответствующее состояние
+    if (currentRound > 0) {
+        startMatchBtn.disabled = true;
+        generateTeam1Btn.disabled = false;
+        generateTeam2Btn.disabled = false;
+    }
+}
+
+
+    document.getElementById('reset-game').addEventListener('click', () => {
+    if (confirm('Вы уверены? Весь прогресс будет удален!')) {
+        localStorage.removeItem('cyberManagerSave');
+        location.reload();
+    }
+});
+
+ function resetGame() {
+            if (confirm('Вы уверены? Весь прогресс будет удален!')) {
+                localStorage.removeItem('cyberManagerSave');
+                
+                // Полный сброс всех переменных
+                team1 = { players: [], name: "", favoriteMap: "" };
+                team2 = { players: [], name: "", favoriteMap: "" };
+                transferBalance = 100000;
+                savedTeams = [];
+                team1Wins = 0;
+                
+                // Сброс бонусов
+                resetBonuses();
+                
+                location.reload();
+            }
+        }
+
+
+
+
+          const BONUSES = [
+    // Положительные бонусы (добавлено 10 новых)
+    { 
+        name: "Тактическая подготовка", 
+        effect: "+3% к шансу убийства", 
+        type: "positive",
+        apply: team => {
+            team.bonuses = team.bonuses || {};
+            team.bonuses.killChance = (team.bonuses.killChance || 0) + 3;
+        }
+    },
+    { 
+        name: "Играйте аккуратнее", 
+        effect: "+5% к защите", 
+        type: "positive",
+        apply: team => {
+            team.players.forEach(p => p.defense = Math.min(100, p.defense + 5));
+        }
+    },
+    { 
+        name: "Боевой дух", 
+        effect: "+10% к стрессоустойчивости", 
+        type: "positive",
+        apply: team => {
+            team.players.forEach(p => p.stress = Math.min(100, p.stress + 10));
+        }
+    },
+    { 
+        name: "Хороший настрой", 
+        effect: "+7% к меткости", 
+        type: "positive",
+        apply: team => {
+            team.players.forEach(p => p.accuracy = Math.min(100, p.accuracy + 7));
+        }
+    },
+    { 
+        name: "Больше рашьте", 
+        effect: "+8% к агрессии", 
+        type: "positive",
+        apply: team => {
+            team.players.forEach(p => p.aggression = Math.min(100, p.aggression + 8));
+        }
+    },
+    { 
+        name: "Командная синергия", 
+        effect: "+15% к тимплею", 
+        type: "positive",
+        apply: team => {
+            team.players.forEach(p => p.teamwork = Math.min(100, p.teamwork + 15));
+        }
+    },
+    { 
+        name: "Хорошая тренировка", 
+        effect: "+25% к урону оружия", 
+        type: "positive",
+        apply: team => {
+            team.players.forEach(p => p.weapon.bonus += 25);
+        }
+    },
+    { 
+        name: "Тактическая перегруппировка", 
+        effect: "Восстановление 20% стресса", 
+        type: "positive",
+        apply: team => {
+            team.players.forEach(p => p.stress = Math.min(100, p.stress + (p.originalStress * 0.2)));
+        }
+    },
+    { 
+        name: "Прочитанная стратегия", 
+        effect: "+5% к защите и меткости", 
+        type: "positive",
+        apply: team => {
+            team.players.forEach(p => {
+                p.defense = Math.min(100, p.defense + 5);
+                p.accuracy = Math.min(100, p.accuracy + 5);
+            });
+        }
+    },
+    { 
+        name: "Мотивационная речь", 
+        effect: "+5 ко всем характеристикам", 
+        type: "positive",
+        apply: team => {
+            team.players.forEach(p => {
+                p.accuracy = Math.min(100, p.accuracy + 5);
+                p.aggression = Math.min(100, p.aggression + 5);
+                p.defense = Math.min(100, p.defense + 5);
+                p.teamwork = Math.min(100, p.teamwork + 5);
+                p.stress = Math.min(100, p.stress + 5);
+            });
+        }
+    },
+    { 
+        name: "Тренировка перед боем", 
+        effect: "+10% к шансу убийства в первом раунде", 
+        type: "positive",
+        apply: team => {
+            team.bonuses = team.bonuses || {};
+            team.bonuses.firstRoundBonus = 10;
+        }
+    },
+
+    // Отрицательные бонусы (10 новых)
+    { 
+        name: "Проклятие снайпера", 
+        effect: "-2% к меткости", 
+        type: "negative",
+        apply: team => {
+            team.players.forEach(p => p.accuracy = Math.max(1, p.accuracy - 2));
+        }
+    },
+    { 
+        name: "Усталость", 
+        effect: "-5% к стрессоустойчивости", 
+        type: "negative",
+        apply: team => {
+            team.players.forEach(p => p.stress = Math.max(1, p.stress - 5));
+        }
+    },
+    { 
+        name: "Разногласия в команде", 
+        effect: "-10% к тимплею", 
+        type: "negative",
+        apply: team => {
+            team.players.forEach(p => p.teamwork = Math.max(1, p.teamwork - 10));
+        }
+    },
+    { 
+        name: "Плохая тренировка", 
+        effect: "-15% к эффективности оружия", 
+        type: "negative",
+        apply: team => {
+            team.players.forEach(p => p.weapon.bonus = Math.max(0, p.weapon.bonus - 15));
+        }
+    },
+    { 
+        name: "Тактическая ошибка", 
+        effect: "-3% к защите", 
+        type: "negative",
+        apply: team => {
+            team.players.forEach(p => p.defense = Math.max(1, p.defense - 3));
+        }
+    },
+    { 
+        name: "Переоценка сил", 
+        effect: "-7% к агрессии", 
+        type: "negative",
+        apply: team => {
+            team.players.forEach(p => p.aggression = Math.max(1, p.aggression - 7));
+        }
+    },
+    { 
+        name: "Командный тильт", 
+        effect: "Случайная характеристика -8%", 
+        type: "negative",
+        apply: team => {
+            const stats = ['accuracy', 'aggression', 'defense', 'teamwork', 'stress'];
+            const randomStat = stats[getRandomInt(0, stats.length - 1)];
+            team.players.forEach(p => p[randomStat] = Math.max(1, p[randomStat] - 8));
+        }
+    },
+    { 
+        name: "Потеря концентрации", 
+        effect: "-4% ко всем характеристикам", 
+        type: "negative",
+        apply: team => {
+            team.players.forEach(p => {
+                p.accuracy = Math.max(1, p.accuracy - 4);
+                p.aggression = Math.max(1, p.aggression - 4);
+                p.defense = Math.max(1, p.defense - 4);
+                p.teamwork = Math.max(1, p.teamwork - 4);
+                p.stress = Math.max(1, p.stress - 4);
+            });
+        }
+    },
+    { 
+        name: "Противник хорошо подготовился", 
+        effect: "-10% к урону оружия", 
+        type: "negative",
+        apply: team => {
+            team.players.forEach(p => p.weapon.bonus = Math.max(0, p.weapon.bonus - 10));
+        }
+    },
+    { 
+        name: "Плохая связь", 
+        effect: "-6% к тимплею и защите", 
+        type: "negative",
+        apply: team => {
+            team.players.forEach(p => {
+                p.teamwork = Math.max(1, p.teamwork - 6);
+                p.defense = Math.max(1, p.defense - 6);
+            });
+        }
+    },
+    { 
+        name: "Критическая ошибка", 
+        effect: "Случайный игрок теряет 15% основной характеристики", 
+        type: "negative",
+        apply: team => {
+            if (team.players.length > 0) {
+                const player = team.players[getRandomInt(0, team.players.length - 1)];
+                const stats = ['accuracy', 'aggression', 'defense', 'teamwork'];
+                const randomStat = stats[getRandomInt(0, stats.length - 1)];
+                player[randomStat] = Math.max(1, player[randomStat] * 0.85);
+            }
+        }
+    }
+];
+        
+        let activeBonuses = [];
+        let unlockedBonuses = 0;
+        
+        function resetBonuses() {
+            document.getElementById('bonus1').className = 'bonus-card locked';
+            document.getElementById('bonus2').className = 'bonus-card locked';
+            unlockedBonuses = 0;
+            activeBonuses = [];
+            team1.bonuses = {};
+        }
+        
+        function unlockBonus() {
+    unlockedBonuses++;
+    
+    if (unlockedBonuses <= 2) {
+        const bonusElement = document.getElementById(`bonus${unlockedBonuses}`);
+        bonusElement.className = 'bonus-card unlocked';
+        
+        // Разделяем бонусы на положительные и отрицательные
+        const positiveBonuses = BONUSES.filter(b => b.type === "positive");
+        const negativeBonuses = BONUSES.filter(b => b.type === "negative");
+        
+        // Выбираем случайный бонус (первый всегда положительный)
+        const selectedBonuses = unlockedBonuses === 1 ? positiveBonuses : 
+                              (Math.random() < 0.3 ? negativeBonuses : positiveBonuses);
+        const randomBonus = selectedBonuses[getRandomInt(0, selectedBonuses.length - 1)];
+        
+        // Сохраняем бонус в элементе, но не показываем
+        bonusElement.dataset.bonus = JSON.stringify({
+            name: randomBonus.name,
+            effect: randomBonus.effect,
+            type: randomBonus.type,
+            apply: randomBonus.apply.toString()
+        });
+        
+        // Показываем только общее описание
+        bonusElement.innerHTML = `
+            <div class="lock-icon">❓</div>
+            <div class="bonus-content" style="display:none">
+                <div class="bonus-name">${randomBonus.name}</div>
+                <div class="bonus-effect">${randomBonus.effect}</div>
+            </div>
+            <div class="bonus-preview">
+                <div>Скрытый бонус</div>
+                <small>Нажмите чтобы активировать</small>
+            </div>
+        `;
+        
+        // Назначаем обработчик клика
+        bonusElement.onclick = function() {
+            if (!this.classList.contains('active')) {
+                // Показываем информацию только при активации
+                const bonusData = JSON.parse(this.dataset.bonus);
+                this.querySelector('.lock-icon').style.display = 'none';
+                this.querySelector('.bonus-preview').style.display = 'none';
+                this.querySelector('.bonus-content').style.display = 'block';
+                
+                // Применяем бонус
+                const bonusObj = BONUSES.find(b => 
+                    b.name === bonusData.name && 
+                    b.effect === bonusData.effect &&
+                    b.type === bonusData.type
+                );
+                
+                if (bonusObj) {
+                    bonusObj.apply(team1);
+                    activeBonuses.push(bonusObj);
+                    this.classList.add('active');
+                    
+                    // Добавляем иконку
+                    const icon = document.createElement('span');
+                    icon.style.marginLeft = '5px';
+                    icon.textContent = bonusData.type === "positive" ? "✓" : "⚠️";
+                    this.querySelector('.bonus-name').appendChild(icon);
+                    
+                    // Логируем
+                    addLogEntry(`Активирован ${bonusData.type === "positive" ? "бонус" : "штраф"}: ${bonusData.name} (${bonusData.effect})`);
+                    updatePlayerStats();
+                }
+            }
+        };
+    }
+}
+        
+        function updatePlayerStats() {
+            // Обновляем отображение характеристик игроков
+            displayGeneratedTeams();
+            
+            // Пересчитываем шансы на победу
+            if (team1.players.length > 0 && team2.players.length > 0) {
+                const winProb = calculateWinProbability(team1, team2);
+                updateWinProbabilityBars(winProb.team1, winProb.team2);
+            }
+        }
+
+
+        // Вызываем инициализацию при загрузке
+       document.addEventListener('DOMContentLoaded', () => {
+        // initializeGame();
+    initTransferMarket();
+    updateTransferBalance();
+});
+
+
+
+
+
+    </script>
+</body>
+</html>
